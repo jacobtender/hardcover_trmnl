@@ -1,8 +1,6 @@
 {% assign hardcover_data = IDX_0.data | default: data %}
 {% assign hardcover_errors = IDX_0.errors | default: errors %}
 {% assign user = hardcover_data.me[0] %}
-{% assign quadrant_content_raw = trmnl.plugin_settings.custom_fields_values.quadrantContent | default: 'stats' %}
-{% assign quadrant_content = quadrant_content_raw | downcase | replace: ' ', '_' %}
 {% if hardcover_data != blank %}
   <div class="layout layout--col layout--center gap--space-between">
     <div id="halfVerticalProfile" class="grid w--full p--small">
@@ -11,7 +9,9 @@
 
     {% render 'quadrant_content', responsive_shelf: responsive_shelf, book_limit: vertical_book_limit, book_height: quadrant_cover_height, user: user, content: quadrant_content %}
   </div>
-  {% render 'title_bar', username: user.username, flair: blank, librarian: blank %}
+  {% capture title %}{% render 'featured_area_title', area: quadrant_content, compact: true %}{% endcapture %}
+  {% assign title = title | strip %}
+  {% render 'title_bar', username: user.username, title: title %}
 {% else %}
   <div class="layout layout--col layout--center">
     {% render 'hardcover_error', errors: hardcover_errors %}

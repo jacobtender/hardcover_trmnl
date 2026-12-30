@@ -1,4 +1,8 @@
 {% assign show_follow_counts = trmnl.plugin_settings.custom_fields_values.showFollowCounts | downcase %}
+{% assign quadrant_content = trmnl.plugin_settings.custom_fields_values.quadrantContent | downcase | replace: ' ', '_' %}
+{% unless quadrant_content == 'currently_reading' or quadrant_content == 'recently_read' or quadrant_content == 'shuffle_want_to_read' %}
+  {% assign quadrant_content = 'stats' %}
+{% endunless %}
 {% assign frame_scale = 2.5 %}
 {% assign image_scale = 1 %}
 {% if trmnl.device.model == 'frame' %}
@@ -620,14 +624,16 @@
 {% endtemplate %}
 
 {% template featured_area_title %}
-  {% if area == 'goals' %}
+  {% if area == 'stats' %}
+    Stats
+  {% elsif area == 'goals' %}
     Reading Goals
   {% elsif area == 'recently_read' %}
     Recently Read
   {% elsif area == 'currently_reading' %}
     Currently Reading
   {% elsif area == 'shuffle_want_to_read' %}
-    Shuffle Want To Read
+    {% unless compact %}Shuffle {% endunless %}Want To Read
   {% else %}
     Featured Area Not Set
   {% endif %}
@@ -636,7 +642,7 @@
 {% template quadrant_content %}
   {% assign content = content | default: 'stats' %}
   <div class="quadrant-content flex flex--col flex--center">
-    {% if content == 'currently_reading' or content == 'recently_read' or content == 'shuffle_want_to_read' %}
+    {% if content != 'stats' %}
       {% render 'featured_area', responsive_shelf: responsive_shelf, area: content, user: user, shelf_class: 'bookshelf--quadrant', book_limit: book_limit, book_height: book_height %}
     {% else %}
       {% render 'stat_grid', user: user %}
