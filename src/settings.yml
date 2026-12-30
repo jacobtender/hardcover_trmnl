@@ -4,7 +4,7 @@ no_screen_padding: 'no'
 dark_mode: 'no'
 static_data: ''
 polling_verb: post
-framework_version: 3.0.3
+framework_version: 3.4.0
 serverless_language:
 polling_url: https://api.hardcover.app/v1/graphql
 polling_headers: content-type=application/json&authorization=Bearer {{hardcoverAPIKey}}

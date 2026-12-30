@@ -1,4 +1,60 @@
+{% assign frame_scale = 2.5 %}
+{% assign image_scale = 1 %}
+{% if trmnl.device.model == 'frame' %}
+  {% assign image_scale = frame_scale %}
+{% endif %}
+{% assign avatar_size = 96 | times: image_scale %}
+{% assign compact_cover_height = 150 | times: image_scale %}
+{% assign quadrant_cover_height = 170 | times: image_scale %}
+
 <style>
+  /* Frame is a 2560×1440 medium screen. Keep the user's scale modifier. */
+  .trmnl .screen--frame {
+    --device-ui-scale: {{ frame_scale }};
+    --content-scale: calc(var(--ui-scale) * var(--framework-layout-whitespace-factor, 1));
+  }
+
+  .screen--frame .bookshelf--full {
+    grid-auto-columns: minmax(0, 440px);
+  }
+
+  .screen--frame #bottomRow .progress-label {
+    text-align: left;
+  }
+
+  .screen--frame .bookshelf--full .book__title {
+    display: block;
+    text-align: center;
+  }
+
+  .screen--frame .book-progress__icon,
+  .screen--frame .book-progress__text,
+  .screen--frame .rating-stars i {
+    font-size: calc(0.85rem * var(--ui-scale));
+  }
+
+  .screen--frame .book-progress__track {
+    height: calc(8px * var(--content-scale));
+  }
+
+  .screen--frame .progress-row {
+    grid-template-columns: 24% 1fr 8%;
+    font-size: calc(16px * var(--text-ui-scale));
+  }
+
+  .screen--frame .progress-track {
+    height: calc(28px * var(--content-scale));
+  }
+
+  .screen--frame .book__rating {
+    padding-top: var(--gap-xsmall);
+  }
+
+  .screen--frame #logo {
+    width: calc(23px * var(--ui-scale));
+    height: calc(29px * var(--ui-scale));
+  }
+
   #userMeta > span {
     word-break: break-word;
     word-wrap: break-word;
@@ -58,12 +114,12 @@
   /* Let framework sizing utilities override the standard layout defaults. */
   @layer tn--components {
     .book__image-wrapper {
-      height: 215px;
+      height: calc(215px * var(--device-ui-scale));
       max-width: 145px;
     }
 
     .bookshelf--full .book__image {
-      max-height: 215px;
+      max-height: calc(215px * var(--device-ui-scale));
     }
 
     .progress-track {
@@ -83,8 +139,8 @@
   }
 
   .bookshelf--compact .book__image-wrapper {
-    height: 150px;
-    max-width: 118px;
+    height: calc(150px * var(--device-ui-scale));
+    max-width: calc(118px * var(--device-ui-scale));
   }
 
   .bookshelf--compact .book {
@@ -112,8 +168,8 @@
   }
 
   .bookshelf--quadrant .book__image-wrapper {
-    height: 170px;
-    max-width: 115px;
+    height: calc(170px * var(--device-ui-scale));
+    max-width: calc(115px * var(--device-ui-scale));
   }
 
   .quadrant-content {
@@ -145,13 +201,10 @@
   }
 
   .profile__image-frame {
-    width: 96px;
-    height: 96px;
-    min-width: 96px;
-    max-width: 96px;
-    min-height: 96px;
-    max-height: 96px;
-    flex: 0 0 96px;
+    --avatar-size: calc(96px * var(--device-ui-scale));
+    width: var(--avatar-size);
+    height: var(--avatar-size);
+    flex: 0 0 var(--avatar-size);
     overflow: hidden;
   }
 
@@ -173,7 +226,7 @@
     align-items: center;
   }
 
-  .screen--lg #bottomRow {
+  :is(.screen--lg, .screen--frame) #bottomRow {
     align-content: space-evenly;
   }
 
@@ -184,7 +237,7 @@
     grid-auto-columns: minmax(0, 145px);
     grid-template-rows: repeat(4, max-content);
     align-content: center;
-    column-gap: 10px;
+    column-gap: var(--gap);
     row-gap: 0;
   }
 
@@ -212,13 +265,13 @@
     grid-row: 2;
   }
 
-  .screen--lg .bookshelf--full .book-progress {
+  :is(.screen--lg, .screen--frame) .bookshelf--full .book-progress {
     padding-top: 8px;
   }
 
   .bookshelf--full .book__title {
     grid-row: 3;
-    margin-top: 8px;
+    margin-top: calc(8px * var(--device-ui-scale));
     overflow-wrap: anywhere;
   }
 
@@ -226,11 +279,11 @@
     grid-row: 4;
   }
 
-  .screen--lg #bottomRow .progress-row {
+  :is(.screen--lg, .screen--frame) #bottomRow .progress-row {
     grid-template-columns: 1fr auto;
   }
 
-  .screen--lg #bottomRow .progress-track {
+  :is(.screen--lg, .screen--frame) #bottomRow .progress-track {
     grid-column: 1 / -1;
     grid-row: 2;
   }
@@ -337,7 +390,7 @@
   <div id="profile" class="flex flex--col">
     <div id="userInfo" class="flex flex--row flex--center gap--medium items--center stretch">
       <div class="profile__image-frame rounded--small image-stroke">
-        {% render "image", class: "profile__image", image: image, height: 96, crop: "square" %}
+        {% render "image", class: "profile__image", image: image, height: avatar_size, crop: "square" %}
       </div>
       <div id="userMeta" class="grid grid--cols-1 gap--xsmall">
         <span id="profileName" class="value value--small">{{ name }}</span>
@@ -493,9 +546,9 @@
     {% if content == 'stats' %}
       {% render 'stat_grid', user: user %}
     {% elsif content == 'currently_reading' %}
-      {% render 'bookshelf', books: user.currently_reading, shelf_class: 'bookshelf--quadrant', book_height: 170, book_limit: 3, show_rating: false, empty_message: 'No current books' %}
+      {% render 'bookshelf', books: user.currently_reading, shelf_class: 'bookshelf--quadrant', book_height: book_height, book_limit: 3, show_rating: false, empty_message: 'No current books' %}
     {% elsif content == 'recently_read' %}
-      {% render 'bookshelf', books: user.recently_read, shelf_class: 'bookshelf--quadrant', book_height: 170, book_limit: 3, show_rating: false, empty_message: 'No recent books' %}
+      {% render 'bookshelf', books: user.recently_read, shelf_class: 'bookshelf--quadrant', book_height: book_height, book_limit: 3, show_rating: false, empty_message: 'No recent books' %}
     {% elsif content == 'shuffle_want_to_read' %}
       {% assign total = user.want_to_read | size %}
       {% if total > 0 %}
@@ -538,7 +591,7 @@
           {% assign picks = user.want_to_read | slice: 0, limit %}
         {% endif %}
 
-        {% render 'bookshelf', books: picks, shelf_class: 'bookshelf--quadrant', book_height: 170, book_limit: 3, show_rating: false, empty_message: 'No want to read books' %}
+        {% render 'bookshelf', books: picks, shelf_class: 'bookshelf--quadrant', book_height: book_height, book_limit: 3, show_rating: false, empty_message: 'No want to read books' %}
       {% else %}
         {% render 'empty_state', message: 'No want to read books' %}
       {% endif %}

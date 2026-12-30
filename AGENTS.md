@@ -1,6 +1,6 @@
 # Hardcover TRMNL development
 
-For TRMNL markup, layouts, and settings, use the [TRMNL skill](.agents/skills/trmnl/SKILL.md) and its bundled references. This repository targets framework 3.0.3. The skill is vendored from [usetrmnl/trmnl-agent-skills](https://github.com/usetrmnl/trmnl-agent-skills/tree/d5c09eb0ecdb1e63016d39f085a27d43396db3fa/skills/trmnl) under the included MIT license. Keep project-specific guidance here.
+For TRMNL markup, layouts, and settings, use the [TRMNL skill](.agents/skills/trmnl/SKILL.md) and its bundled references. This repository targets framework 3.4.0. The skill is vendored from [usetrmnl/trmnl-agent-skills](https://github.com/usetrmnl/trmnl-agent-skills/tree/d5c09eb0ecdb1e63016d39f085a27d43396db3fa/skills/trmnl) under the included MIT license. Keep project-specific guidance here.
 
 ## Polling and data
 

@@ -5,7 +5,7 @@
 {% assign quadrant_content = quadrant_content_raw | downcase | replace: ' ', '_' %}
 {% if hardcover_data != blank %}
   <div class="layout layout--col layout--center gap--space-between">
-    {% render 'quadrant_content', user: user, content: quadrant_content %}
+    {% render 'quadrant_content', book_height: quadrant_cover_height, user: user, content: quadrant_content %}
   </div>
   {% render 'title_bar', username: user.username, flair: blank, librarian: blank %}
 {% else %}
