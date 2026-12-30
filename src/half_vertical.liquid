@@ -6,7 +6,7 @@
 {% if hardcover_data != blank %}
   <div class="layout layout--col layout--center gap--space-between">
     <div id="halfVerticalProfile" class="grid w--full p--small">
-      {% render 'profile', avatar_size: avatar_size, image: user.image, name: user.name, username: user.username, bio: user.bio, followed_users_count: user.followed_users_count, followers_count: user.followers_count %}
+      {% render 'profile', show_follow_counts: show_follow_counts, avatar_size: avatar_size, image: user.image, name: user.name, username: user.username, bio: user.bio, followed_users_count: user.followed_users_count, followers_count: user.followers_count %}
     </div>
 
     {% render 'quadrant_content', book_height: quadrant_cover_height, user: user, content: quadrant_content %}

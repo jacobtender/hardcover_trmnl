@@ -46,6 +46,11 @@ custom_fields:
   name: Hardcover API Key
   description: Create a Hardcover API key with Read Only permissions at https://hardcover.app/account/api
   placeholder: hc_pat_xxxxxx
+- keyname: showFollowCounts
+  field_type: boolean
+  default: true
+  name: Show Follow Counts
+  description: Turn off Following and Followers to give your bio more room.
 - keyname: featuredArea
   field_type: select
   options:

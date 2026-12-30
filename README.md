@@ -26,6 +26,7 @@ Change these values under `custom_fields` in `.trmnlp.yml`. For example, set `ha
 
 | Setting | Where it appears | Values |
 | --- | --- | --- |
+| `showFollowCounts` | Full, half vertical, and half horizontal profile views | `true` (default) shows Following and Followers. `false` hides both and expands the bio from four to seven lines. |
 | `featuredArea` | Full and optionally half horizontal | `goals`, `recently_read`, `currently_reading`, `shuffle_want_to_read` |
 | `halfHorizontalContent` | Half horizontal | `profile_information`, `featured_area` |
 | `quadrantContent` | Quadrant and lower half of half vertical | `stats`, `currently_reading`, `recently_read`, `shuffle_want_to_read` |

@@ -1,3 +1,4 @@
+{% assign show_follow_counts = trmnl.plugin_settings.custom_fields_values.showFollowCounts | downcase %}
 {% assign frame_scale = 2.5 %}
 {% assign image_scale = 1 %}
 {% if trmnl.device.model == 'frame' %}
@@ -395,6 +396,11 @@
 </style>
 
 {% template profile %}
+  {% assign bio_lines = 4 %}
+  {% if show_follow_counts == 'false' or show_follow_counts == 'no' or show_follow_counts == '0' %}
+    {% assign show_follow_counts = false %}
+    {% assign bio_lines = 7 %}
+  {% endif %}
   <div id="profile" class="flex flex--col">
     <div id="userInfo" class="flex flex--row flex--center gap--medium items--center stretch">
       <div class="profile__image-frame rounded--small image-stroke">
@@ -402,14 +408,16 @@
       </div>
       <div id="userMeta" class="grid grid--cols-1 gap--xsmall">
         <span id="profileName" class="value value--small">{{ name }}</span>
-        <span id="bio" class="description clamp--4">{{ bio }}</span>
+        <span id="bio" class="description clamp--{{ bio_lines }}">{{ bio }}</span>
       </div>
     </div>
 
-    <div id="followRelationships" class="flex flex--row flex--left w--full">
-      {% render 'pill', label: "Following", count: followed_users_count %}
-      {% render 'pill', label: "Followers", count: followers_count %}
-    </div>
+    {% unless show_follow_counts == false %}
+      <div id="followRelationships" class="flex flex--row flex--left w--full">
+        {% render 'pill', label: "Following", count: followed_users_count %}
+        {% render 'pill', label: "Followers", count: followers_count %}
+      </div>
+    {% endunless %}
   </div>
 {% endtemplate %}
 
