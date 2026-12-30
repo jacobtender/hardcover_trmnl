@@ -232,7 +232,7 @@
 
   /* Share row heights across books so the tallest cover sets the baseline. */
   .bookshelf--full {
-    --cover-width: 145px;
+    --cover-width: 180px;
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, var(--cover-width));
@@ -240,6 +240,11 @@
     align-content: center;
     column-gap: var(--gap);
     row-gap: 0;
+  }
+
+  /* Fit five books on the OG while letting the X and Frame widths take precedence. */
+  .bookshelf--full:where(:has(> .book:nth-child(5))) {
+    --cover-width: 145px;
   }
 
   .screen--lg .bookshelf--full {
