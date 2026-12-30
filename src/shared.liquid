@@ -625,14 +625,17 @@
     <span class="title">{{ title_bar_title }}</span>
     <span class="instance">@{{ username }}</span>
 
-    {% if librarian.size > 0 %}
+    {% if librarian contains 'librarian' %}
       {% assign flair = flair | append: " Librarian" %}
     {% endif %}
     {% assign flairs = flair | strip | split: " " %}
 
     {% for i in flairs %}
-    <span class="label label--small label--inverted">{{ i }}</span>
+      <span class="label label--small label--inverted">{{ i }}</span>
     {% endfor %}
+    {% if librarian contains 'hardcover_admin' %}
+      <span class="label label--small label--inverted">Hardcover Team</span>
+    {% endif %}
   </div>
 {% endtemplate %}
 
