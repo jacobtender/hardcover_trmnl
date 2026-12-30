@@ -15,11 +15,11 @@
     {% assign title = title | strip %}
     {% comment %}Request more source pixels for large screens. CSS controls the displayed size.{% endcomment %}
     {% assign book_height = 215 %}
-    {% if trmnl.device.width >= 1024 %}
+    {% if responsive_shelf or trmnl.device.width >= 1024 %}
       {% assign book_height = 576 %}
     {% endif %}
     <div id="bottomRow" class="grid grid--cols-1 w--full">
-      {% render 'featured_area', user: user, area: featured_area, shelf_class: 'bookshelf--full', book_limit: full_book_limit, book_height: book_height %}
+      {% render 'featured_area', responsive_shelf: responsive_shelf, user: user, area: featured_area, shelf_class: 'bookshelf--full', book_limit: full_book_limit, book_height: book_height %}
     </div>
   </div>
       

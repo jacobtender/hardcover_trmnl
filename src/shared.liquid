@@ -12,7 +12,15 @@
 {% assign horizontal_book_limit = 5 %}
 {% assign vertical_book_limit = 3 %}
 {% assign quadrant_book_limit = 3 %}
-{% if trmnl.device.model == 'v2' and trmnl.device.width >= 1024 %}
+{% comment %}
+  MCP screenshots can set screen classes without populating trmnl.device
+  (usetrmnl/trmnl-mcp#1). Only then let CSS choose between both row sets.
+{% endcomment %}
+{% assign responsive_shelf = false %}
+{% if trmnl.device.model == blank or trmnl.device.width == blank %}
+  {% assign responsive_shelf = true %}
+{% endif %}
+{% if responsive_shelf or trmnl.device.model == 'v2' and trmnl.device.width >= 1024 %}
   {% assign full_book_limit = 10 %}
   {% assign horizontal_book_limit = 7 %}
   {% assign vertical_book_limit = 9 %}
@@ -229,7 +237,12 @@
     width: 100%;
   }
 
-  .quadrant-content:has(.bookshelf--stack) {
+  .screen--lg:not(.screen--frame, .screen--portrait) .bookshelf--standard-only,
+  :is(.screen:not(.screen--lg), .screen--frame, .screen--portrait) .bookshelf--large-only {
+    display: none !important;
+  }
+
+  .screen--lg:not(.screen--frame, .screen--portrait) .quadrant-content:has(.bookshelf--stack) {
     min-height: 0;
     padding-block: var(--gap);
   }
@@ -586,9 +599,9 @@
   {% if area == 'goals' %}
     {% render 'goals', goals: user.goals, goal_limit: goal_limit, shelf_class: shelf_class %}
   {% elsif area == 'recently_read' %}
-    {% render 'bookshelf', books: user.recently_read, title: 'Recently Read', shelf_class: shelf_class, book_limit: book_limit, book_height: book_height, empty_message: 'No recently read books to show' %}
+    {% render 'bookshelf', responsive_shelf: responsive_shelf, books: user.recently_read, title: 'Recently Read', shelf_class: shelf_class, book_limit: book_limit, book_height: book_height, empty_message: 'No recently read books to show' %}
   {% elsif area == 'currently_reading' %}
-    {% render 'bookshelf', books: user.currently_reading, title: 'Currently Reading', shelf_class: shelf_class, book_limit: book_limit, book_height: book_height, empty_message: 'No currently reading books to show' %}
+    {% render 'bookshelf', responsive_shelf: responsive_shelf, books: user.currently_reading, title: 'Currently Reading', shelf_class: shelf_class, book_limit: book_limit, book_height: book_height, empty_message: 'No currently reading books to show' %}
   {% elsif area == 'shuffle_want_to_read' %}
     {% comment %}Sample without replacement so small lists can fill every row.{% endcomment %}
     {% assign pool = user.want_to_read | where_exp: 'item', 'item.edition.image.url or item.book.image.url' %}
@@ -600,7 +613,7 @@
       {% assign picks = picks | concat: selected %}
       {% assign pool = pool | where_exp: 'item', 'item.book.id != entry.book.id' %}
     {% endfor %}
-    {% render 'bookshelf', books: picks, title: 'Shuffle Want To Read', shelf_class: shelf_class, book_limit: book_limit, book_height: book_height, empty_message: 'No want to read books to show' %}
+    {% render 'bookshelf', responsive_shelf: responsive_shelf, books: picks, title: 'Shuffle Want To Read', shelf_class: shelf_class, book_limit: book_limit, book_height: book_height, empty_message: 'No want to read books to show' %}
   {% else %}
     <span class="label col--span-2 col--center" data-pixel-perfect="true">Featured Area Not Set</span>
   {% endif %}
@@ -624,7 +637,7 @@
   {% assign content = content | default: 'stats' %}
   <div class="quadrant-content flex flex--col flex--center">
     {% if content == 'currently_reading' or content == 'recently_read' or content == 'shuffle_want_to_read' %}
-      {% render 'featured_area', area: content, user: user, shelf_class: 'bookshelf--quadrant', book_limit: book_limit, book_height: book_height %}
+      {% render 'featured_area', responsive_shelf: responsive_shelf, area: content, user: user, shelf_class: 'bookshelf--quadrant', book_limit: book_limit, book_height: book_height %}
     {% else %}
       {% render 'stat_grid', user: user %}
     {% endif %}
@@ -667,6 +680,19 @@
     {% if books == blank or books.size == 0 %}
       {% render 'empty_state', message: empty_message | default: 'No books to show' %}
     {% else %}
+      {% if responsive_shelf %}
+        {% assign standard_limit = 5 %}
+        {% if shelf_class == 'bookshelf--quadrant' %}
+          {% assign standard_limit = 3 %}
+        {% endif %}
+        {% render 'shelf_rows', books: books, shelf_class: shelf_class, book_limit: standard_limit, book_height: book_height, visibility: 'bookshelf--standard-only' %}
+        {% assign visibility = 'bookshelf--large-only' %}
+      {% endif %}
+      {% render 'shelf_rows', books: books, shelf_class: shelf_class, book_limit: book_limit, book_height: book_height, visibility: visibility %}
+    {% endif %}
+{% endtemplate %}
+
+{% template shelf_rows %}
       {% assign count = books.size | at_most: book_limit %}
       {% assign rows = 1 %}
       {% assign show_rating = true %}
@@ -692,14 +718,13 @@
         {% assign length = per_row %}
         {% if index <= extra %}{% assign length = length | plus: 1 %}{% endif %}
         {% assign row = books | slice: start, length %}
-        {% render 'book_row', books: row, shelf_class: shelf_class, book_height: book_height, show_rating: show_rating, double: double %}
+        {% render 'book_row', visibility: visibility, books: row, shelf_class: shelf_class, book_height: book_height, show_rating: show_rating, double: double %}
         {% assign start = start | plus: length %}
       {% endfor %}
-    {% endif %}
 {% endtemplate %}
 
 {% template book_row %}
-    <div class="bookshelf {{ shelf_class }}{% if double %} bookshelf--double{% endif %}{% if shelf_class == 'bookshelf--wide' %} bookshelf--full{% elsif shelf_class != 'bookshelf--full' %} flex{% endif %}">
+    <div class="bookshelf {{ shelf_class }}{% if visibility %} {{ visibility }}{% endif %}{% if double %} bookshelf--double{% endif %}{% if shelf_class == 'bookshelf--wide' %} bookshelf--full{% elsif shelf_class != 'bookshelf--full' %} flex{% endif %}">
       {% assign rendered_show_rating = true %}
       {% if show_rating == false or show_rating == 'false' %}
         {% assign rendered_show_rating = false %}

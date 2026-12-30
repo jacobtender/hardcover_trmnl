@@ -24,6 +24,8 @@ Start Docker or install [TRMNLP](https://github.com/usetrmnl/trmnlp) with `gem i
 
 In landscape mode, TRMNL X shows up to ten books in full screen (two rows of five), nine in half vertical (three rows of three), seven in half horizontal (one row), and six in quadrant (two rows of three). Shorter lists use fewer rows and distribute books evenly.
 
+Some [MCP previews omit device information](https://github.com/usetrmnl/trmnl-mcp/issues/1). When the model or width is missing, the plugin uses TRMNL's screen classes to choose the shelf layout. To check this fallback, preview the same shelf with at least ten books on landscape X and portrait X. Full screen should show ten covers in landscape and five in portrait.
+
 Change these values under `custom_fields` in `.trmnlp.yml`. For example, set `halfHorizontalContent` to `featured_area` to see your selected books or goals in the horizontal view.
 
 | Setting | Where it appears | Values |
