@@ -15,7 +15,7 @@
   }
 
   .screen--frame .bookshelf--full {
-    grid-auto-columns: minmax(0, 440px);
+    --cover-width: 440px;
   }
 
   .screen--frame #bottomRow .progress-label {
@@ -232,9 +232,10 @@
 
   /* Share row heights across books so the tallest cover sets the baseline. */
   .bookshelf--full {
+    --cover-width: 145px;
     display: grid;
     grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 145px);
+    grid-auto-columns: minmax(0, var(--cover-width));
     grid-template-rows: repeat(4, max-content);
     align-content: center;
     column-gap: var(--gap);
@@ -242,7 +243,7 @@
   }
 
   .screen--lg .bookshelf--full {
-    grid-auto-columns: minmax(0, 256px);
+    --cover-width: 256px;
   }
 
   .bookshelf--full .book {
@@ -257,6 +258,8 @@
   }
 
   .bookshelf--full .book__image {
+    /* Constrain intrinsic row sizing before percentage widths resolve. */
+    max-width: var(--cover-width);
     align-self: end;
     object-position: center bottom;
   }
