@@ -55,6 +55,22 @@
     width: 100%;
   }
 
+  /* Let framework sizing utilities override the standard layout defaults. */
+  @layer tn--components {
+    .book__image-wrapper {
+      height: 215px;
+      max-width: 145px;
+    }
+
+    .bookshelf--full .book__image {
+      max-height: 215px;
+    }
+
+    .progress-track {
+      height: 25px;
+    }
+  }
+
   .book__image-wrapper {
     flex: 1 1 auto;
     min-width: 0;
@@ -63,8 +79,6 @@
     align-items: center;
     justify-content: center;
     flex-direction: column;
-    height: 215px;
-    max-width: 145px;
     overflow: hidden;
   }
 
@@ -122,6 +136,7 @@
   }
 
   .book__image {
+    min-height: 0;
     display: block;
     width: 100%;
     height: auto;
@@ -158,19 +173,80 @@
     align-items: center;
   }
 
+  .screen--lg #bottomRow {
+    align-content: space-evenly;
+  }
+
+  /* Share row heights across books so the tallest cover sets the baseline. */
+  .bookshelf--full {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 145px);
+    grid-template-rows: repeat(4, max-content);
+    align-content: center;
+    column-gap: 10px;
+    row-gap: 0;
+  }
+
+  .screen--lg .bookshelf--full {
+    grid-auto-columns: minmax(0, 256px);
+  }
+
+  .bookshelf--full .book {
+    display: grid;
+    grid-row: 1 / -1;
+    grid-template-rows: subgrid;
+    min-width: 0;
+  }
+
+  .bookshelf--full .book__image-wrapper {
+    display: contents;
+  }
+
+  .bookshelf--full .book__image {
+    align-self: end;
+    object-position: center bottom;
+  }
+
+  .bookshelf--full .book-progress {
+    grid-row: 2;
+  }
+
+  .screen--lg .bookshelf--full .book-progress {
+    padding-top: 8px;
+  }
+
+  .bookshelf--full .book__title {
+    grid-row: 3;
+    margin-top: 8px;
+    overflow-wrap: anywhere;
+  }
+
+  .bookshelf--full .book__rating {
+    grid-row: 4;
+  }
+
+  .screen--lg #bottomRow .progress-row {
+    grid-template-columns: 1fr auto;
+  }
+
+  .screen--lg #bottomRow .progress-track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
   #halfVerticalProfile {
     padding-top: 12px;
   }
 
   .book-progress {
-    position: absolute;
-    bottom: -1px;
-    left: -1px;
-    width: calc(100% + 1px);
+    flex-shrink: 0;
+    margin-top: auto;
+    width: 100%;
     display: flex;
     align-items: center;
     gap: 4px;
-    padding: 2px 0 2px 1px;
+    padding-top: 4px;
     font-size: 0.7rem;
     font-weight: 600;
   }
@@ -214,13 +290,11 @@
   }
 
   .progress-label {
-    text-align: right;
     padding-right: 8px;
   }
 
   .progress-track {
     position: relative;
-    height: 25px;
     border-radius: 4px;
     overflow: hidden;
   }
@@ -279,17 +353,15 @@
 {% endtemplate %}
 
 {% template image %}
-  {% assign imageHeight = image.height | times: 1.0 %}
-  {% assign imageWidth = image.width | times: 1.0 %}
-  {% assign ratio = imageWidth | divided_by: imageHeight %}
-  {% assign normalisedHeight = height | round %}
-  {% assign normalisedWidth = height | times: ratio | round %}
-  {% assign url = image.url %}
-  {% if crop == "square" %}
-    {% assign normalisedWidth = height | round %}
-  {% endif %}
-  {% if url and url != '' %}
-    <img class="image image-dither {% unless crop == 'square' %}image--contain{% endunless %} {{ class }}" src="https://img.hardcover.app/enlarge?url={{ url }}&width={{ normalisedWidth }}&height={{ normalisedHeight }}&type=jpeg" {% if alt %}alt="{{ alt }}"{% endif %}>
+  {% if image.url != blank %}
+    {% assign normalisedHeight = height | round %}
+    {% assign normalisedWidth = normalisedHeight %}
+    {% if crop != "square" and image.height > 0 and image.width > 0 %}
+      {% assign ratio = image.width | times: 1.0 | divided_by: image.height %}
+      {% assign normalisedWidth = height | times: ratio | round %}
+    {% endif %}
+    {% assign url = image.url %}
+    <img class="image image-dither {% unless crop == 'square' %}image--contain{% endunless %} {{ class }}" src="https://img.hardcover.app/enlarge?url={{ url }}&width={{ normalisedWidth }}&height={{ normalisedHeight }}&type=jpeg" {% if alt %}alt="{{ alt | escape }}"{% endif %}>
   {% endif %}
 {% endtemplate %}
 
@@ -329,7 +401,7 @@
 
 {% template featured_area %}
   {% if area == 'goals' %}
-    {% render 'goals', goals: user.goals, goal_limit: goal_limit %}
+    {% render 'goals', goals: user.goals, goal_limit: goal_limit, shelf_class: shelf_class %}
   {% elsif area == 'recently_read' %}
     {% render 'bookshelf', books: user.recently_read, title: 'Recently Read', shelf_class: shelf_class, book_height: book_height, empty_message: 'No recently read books to show' %}
   {% elsif area == 'currently_reading' %}
@@ -509,19 +581,25 @@
     {% if books == blank or books.size == 0 %}
       {% render 'empty_state', message: empty_message | default: 'No books to show' %}
     {% else %}
-    <div class="bookshelf {{ shelf_class }} flex">
+    <div class="bookshelf {{ shelf_class }}{% unless shelf_class == 'bookshelf--full' %} flex{% endunless %}">
       {% assign rendered_book_limit = book_limit | default: 5 %}
       {% assign rendered_show_rating = true %}
       {% if show_rating == false or show_rating == 'false' %}
         {% assign rendered_show_rating = false %}
       {% endif %}
       {% for entry in books limit:rendered_book_limit %}
-        <div class="book">
+        <div class="book{% if shelf_class == 'bookshelf--full' %} lg:text--center{% endif %}">
           {% assign book = entry.book %}
           <div class="book__image-wrapper rounded--xsmall">
             {% assign image = entry.edition.image | default: book.image %}
             {% assign image_height = book_height | default: 215 %}
-            {% render "image", class: "book__image rounded--xsmall", image: image, height: image_height, alt: book.title %}
+            {% if image.url == blank %}
+              <div class="flex flex--col flex--center bg--gray-70 w--full h--full">
+                <span class="description clamp--4">{{ book.title | escape }}</span>
+              </div>
+            {% else %}
+              {% render "image", class: "book__image rounded--xsmall lg:h--max-80", image: image, height: image_height, alt: book.title %}
+            {% endif %}
 
             {% if entry.user_book_reads[0].progress %}
               {% assign percent = entry.user_book_reads[0].progress | round %}
@@ -530,6 +608,11 @@
             {% endif %}
           </div>
 
+          {% if shelf_class == 'bookshelf--full' and image.url != blank %}
+            <div class="hidden lg:block book__title">
+              <div class="title title--base clamp--2">{{ book.title | escape }}</div>
+            </div>
+          {% endif %}
           {% assign rating = entry.rating %}
           {% if rendered_show_rating and rating != nil and rating != '' %}
             <span class="book__rating stars flex flex--row flex--center-x">
@@ -583,7 +666,7 @@
   {% else %}
     {% assign rendered_goal_limit = goal_limit | default: 6 %}
     {% for goal in goals limit:rendered_goal_limit %}
-      {% render "goal_bar", goal:goal %}
+      {% render "goal_bar", goal: goal, shelf_class: shelf_class %}
     {% endfor %}
   {% endif %}
 {% endtemplate %}
@@ -598,9 +681,9 @@
   {% assign read_num = goal.read | plus: 0 %}
   {% assign goal_num = goal.goal | plus: 0 %}
 
-  <div class="progress-row value--xxsmall">
-    <span class="progress-label clamp--1">{{ goal.title }}</span>
-    <div class="progress-track bg--gray-70 2bit:bg--gray-55 4bit:bg--gray-65">
+  <div class="progress-row value--xxsmall{% if shelf_class == 'bookshelf--full' %} lg:value--xsmall{% endif %}">
+    <span class="progress-label text--right clamp--1{% if shelf_class == 'bookshelf--full' %} lg:text--left{% endif %}">{{ goal.title }}</span>
+    <div class="progress-track{% if shelf_class == 'bookshelf--full' %} lg:h--10{% endif %} bg--gray-70 2bit:bg--gray-55 4bit:bg--gray-65">
       {% assign percent = read_num | times: 100 | divided_by: goal_num | round %}
       <div class="progress-fill" style="width: {{ percent }}%;"></div>
       <span class="progress-inside text-stroke text-stroke--medium text-stroke--black">

@@ -2,7 +2,7 @@
 {% assign hardcover_errors = IDX_0.errors | default: errors %}
 {% assign user = hardcover_data.me[0] %}
 {% if hardcover_data != blank %}
-  <div class="layout layout--col layout--left layout--top gap--medium" > 
+  <div class="layout layout--col layout--left layout--top gap--medium lg:gap--large">
     <div id="topRow" class="grid grid--cols-2 gap--medium w--full">
       {% render 'profile', image: user.image, name: user.name, username: user.username, bio: user.bio, followed_users_count: user.followed_users_count, followers_count: user.followers_count %}
 
@@ -13,8 +13,13 @@
     {% assign featured_area = featured_area_raw | downcase | replace: ' ', '_' %}
     {% capture title %}{% render 'featured_area_title', area: featured_area %}{% endcapture %}
     {% assign title = title | strip %}
+    {% comment %}Request more source pixels for large screens. CSS controls the displayed size.{% endcomment %}
+    {% assign book_height = 215 %}
+    {% if trmnl.device.width >= 1024 %}
+      {% assign book_height = 576 %}
+    {% endif %}
     <div id="bottomRow" class="grid grid--cols-1 w--full">
-      {% render 'featured_area', user: user, area: featured_area %}
+      {% render 'featured_area', user: user, area: featured_area, shelf_class: 'bookshelf--full', book_height: book_height %}
     </div>
   </div>
       
