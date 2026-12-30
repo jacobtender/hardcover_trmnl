@@ -22,6 +22,44 @@
 {% endif %}
 
 <style>
+  /*
+   * Typography is independent of layout density. The X already uses Inter.
+   * Keep the original OG's pixel fonts and opt only Hardcover on OG Plus
+   * (screen--ogv2) and Frame into the 3.4 high-density type metrics.
+   */
+  :is(.screen--ogv2, .screen--frame) .view:has(> .hardcover-title-bar) {
+    --hardcover-font: "Inter Variable", Inter, sans-serif;
+    --description-font-family: var(--hardcover-font);
+    --description-font-smoothing: auto;
+    --description-font-size: calc(13px * var(--text-ui-scale));
+    --description-line-height: 1.2;
+
+    --value-small-font-weight: 475;
+    --value-xxsmall-font-family: var(--hardcover-font);
+    --value-xxsmall-font-smoothing: auto;
+    --value-xxsmall-line-height: calc(14px * var(--text-ui-scale));
+
+    --title-font-family: var(--hardcover-font);
+    --title-font-smoothing: auto;
+    --title-line-height: 1.2;
+    --title-small-font-family: var(--hardcover-font);
+    --title-small-font-smoothing: auto;
+    --title-small-line-height: 1.2;
+
+    --title-bar-font-family: var(--hardcover-font);
+    --title-bar-font-smoothing: auto;
+    --title-bar-line-height: calc(22px * var(--text-ui-scale));
+    --title-bar-text-stroke-width: calc(2px * var(--ui-scale));
+    --title-bar-padding-top: 0px;
+    --label-font-family: var(--hardcover-font);
+    --label-font-smoothing: auto;
+    --label-font-weight: 500;
+    --label-small-font-family: var(--hardcover-font);
+    --label-small-font-smoothing: auto;
+    --label-small-font-size: var(--description-font-size);
+    --label-small-font-weight: 500;
+  }
+
   /* Frame is a 2560×1440 medium screen. Keep the user's scale modifier. */
   .trmnl .screen--frame {
     --device-ui-scale: {{ frame_scale }};
@@ -595,7 +633,7 @@
 {% endtemplate %}
 
 {% template title_bar %}
-  <div class="title_bar">
+  <div class="title_bar hardcover-title-bar">
     {% comment %} <img id="logo" class="image image-stroke" style="transform: rotate(-12deg)"
       src="https://wp.hardcover.app/wp-content/uploads/2023/11/Symbol-Dark.png"> {% endcomment %}
     <svg id="logo" class="image image-stroke" style="transform: rotate(-12deg)" width="23" height="29" viewBox="0 0 23 29" fill="none" xmlns="http://www.w3.org/2000/svg">
