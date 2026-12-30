@@ -1,67 +1,49 @@
-# Hardcover TRMNL
+# Hardcover for TRMNL
 
-[Hardcover](https://hardcover.app) is a social network for book lovers to find life changing books, track what you read & want to read, and connect with passionate readers. 
+Display your [Hardcover](https://hardcover.app) profile, reading stats, goals, and book covers on a TRMNL. Choose recently read books, current reads, or a shuffle of your want-to-read list.
 
-This [TRMNL](https://usetrmnl.com/?ref=jacob15) plugin displays your account statistics and goals, as well as the books you've recently read, are currently reading, or want to read.
+## Preview locally
 
-## Getting Started
+Start Docker or install [TRMNLP](https://github.com/usetrmnl/trmnlp) with `gem install trmnl_preview` on Ruby 4.0+. The included `bin/dev` uses `trmnlp` when available and falls back to Docker.
 
-### 1. Clone the Repository
+1. Clone the project and create your local configuration.
 
-```bash
-git clone https://github.com/yourusername/hardcover_trmnl.git
-cd hardcover_trmnl
-```
+   ```sh
+   git clone https://github.com/jacobtender/hardcover_trmnl.git
+   cd hardcover_trmnl
+   cp -n .trmnlp.yml.example .trmnlp.yml
+   ```
 
-### 2. Install TRMNLP
+2. Create a **read-only** key in [Hardcover API settings](https://hardcover.app/account/api). In `.trmnlp.yml`, paste the key between the quotes on the existing `hardcoverAPIKey` line under `custom_fields`. This file is ignored by Git. Keep the example file free of credentials.
 
-[trmnlp](https://github.com/usetrmnl/trmnlp) is a basic self-hosted web server to ease the development and sharing of TRMNL plugins.
+3. Run `bin/dev` and open [localhost:4567](http://localhost:4567). The preview watches `src/` and `.trmnlp.yml` for changes. Stop it with Ctrl+C.
 
-### 3. Configure `.trmnlp.yml`
+**Getting HTTP 400 with `invalid_request`?** Older local configs used `bearerToken`. Rename it to `hardcoverAPIKey` and check that the value is present. The polling header adds `Bearer` automatically.
 
-Copy the example configuration or create a `.trmnlp.yml` file in the project root:
+## Try different layouts
 
-```yaml
-# .trmnlp.yml
-# TRMNLP configuration
----
-watch:
-  - .trmnlp.yml
-  - src
+Change these values under `custom_fields` in `.trmnlp.yml`. For example, set `halfHorizontalContent` to `featured_area` to see your selected books or goals in the horizontal view.
 
-custom_fields:
-  featuredArea: 'recently_read'
-  halfHorizontalContent: 'profile_information'
-  quadrantContent: 'stats'
-  hardcoverAPIKey: ""  # Add your Hardcover API key here, without the Bearer prefix
+| Setting | Where it appears | Values |
+| --- | --- | --- |
+| `featuredArea` | Full and optionally half horizontal | `goals`, `recently_read`, `currently_reading`, `shuffle_want_to_read` |
+| `halfHorizontalContent` | Half horizontal | `profile_information`, `featured_area` |
+| `quadrantContent` | Quadrant and lower half of half vertical | `stats`, `currently_reading`, `recently_read`, `shuffle_want_to_read` |
 
-variables:
-  trmnl: {}
-```
+## Development
 
-**Note:**  
-`.trmnlp.yml` is gitignored by default. If you need to set sensitive or environment-specific values (like `hardcoverAPIKey`), do so here.
+- Edit the four layouts in `src/` and reusable Liquid components in [shared.liquid](src/shared.liquid). Check all four previews after changing shared components.
+- To change the data, edit [queries/query.graphql](queries/query.graphql) and run `bin/update_query` from the project root with Python 3. Review and commit both the query and the generated `polling_body` in [src/settings.yml](src/settings.yml).
+- For Codex, this repo includes [project guidance](AGENTS.md) and the [official TRMNL skill](.agents/skills/trmnl/SKILL.md) with offline Liquid and framework v3 references. No separate skill install or MCP connection is needed for local development.
 
-### 4. Run TRMNLP
+For device deployment, see the [TRMNLP workflow](https://github.com/usetrmnl/trmnlp#readme). Check the plugin ID in `src/settings.yml` before using `trmnlp push`. Local preview settings stay on your machine, so enter your Hardcover key separately in the target plugin.
 
-To start TRMNLP in watch mode:
+### Optional TRMNL MCP setup
 
-```bash
-trmnlp serve
-```
+Local preview works without MCP. To inspect live markup, polling logs, or screenshots, connect an MCP client that supports remote HTTP servers to a single Hardcover plugin.
 
-Or run other TRMNLP commands as needed.
+1. Open the plugin’s settings in the TRMNL dashboard and select **Generate MCP Key**. This key is separate from your Hardcover token and TRMNL account API key.
+2. Add a remote HTTP server in your client. Use `https://trmnl.com/mcp?api_key=YOUR_PLUGIN_MCP_KEY` as the server URL, replacing the placeholder with the generated key. Keep the full URL private and out of Git.
+3. Verify the connection by listing the available markup sizes. You should see the four layouts and shared markup.
 
-```bash
-trmnlp login # authenticate
-trmnlp push  # upload
-```
-
-## Project Structure
-
-- `src/` - Main source code
-- `.trmnlp.yml` - TRMNLP configuration (user-specific, not tracked by git)
-
-## Contributing
-
-Feel free to open issues or pull requests!
+The connection can also change live markup and settings. Confirm the target plugin ID before publishing. See [TRMNL’s MCP setup guide](https://help.trmnl.com/en/articles/17432548-mcp-server) for client-specific instructions.
