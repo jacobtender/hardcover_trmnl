@@ -19,7 +19,7 @@
       {% assign book_height = 576 %}
     {% endif %}
     <div id="bottomRow" class="grid grid--cols-1 w--full">
-      {% render 'featured_area', user: user, area: featured_area, shelf_class: 'bookshelf--full', book_height: book_height %}
+      {% render 'featured_area', user: user, area: featured_area, shelf_class: 'bookshelf--full', book_limit: full_book_limit, book_height: book_height %}
     </div>
   </div>
       

@@ -8,6 +8,19 @@
 {% assign compact_cover_height = 150 | times: image_scale %}
 {% assign quadrant_cover_height = 170 | times: image_scale %}
 
+{% assign full_book_limit = 5 %}
+{% assign horizontal_book_limit = 5 %}
+{% assign vertical_book_limit = 3 %}
+{% assign quadrant_book_limit = 3 %}
+{% if trmnl.device.model == 'v2' and trmnl.device.width >= 1024 %}
+  {% assign full_book_limit = 10 %}
+  {% assign horizontal_book_limit = 7 %}
+  {% assign vertical_book_limit = 9 %}
+  {% assign quadrant_book_limit = 6 %}
+  {% assign compact_cover_height = 360 %}
+  {% assign quadrant_cover_height = 333 %}
+{% endif %}
+
 <style>
   /* Frame is a 2560×1440 medium screen. Keep the user's scale modifier. */
   .trmnl .screen--frame {
@@ -178,6 +191,36 @@
     width: 100%;
   }
 
+  .quadrant-content:has(.bookshelf--stack) {
+    min-height: 0;
+    padding-block: var(--gap);
+  }
+
+  .bookshelf--stack {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+
+  .bookshelf--stack .book {
+    height: 100%;
+    justify-content: center;
+  }
+
+  .bookshelf--stack .book__image-wrapper {
+    flex: 0 1 185px;
+    min-height: 0;
+    max-width: 145px;
+    justify-content: flex-end;
+  }
+
+  .bookshelf--stack .book__image {
+    object-position: center bottom;
+  }
+
+  .bookshelf--stack .book-progress {
+    margin-top: 0;
+  }
+
   .quadrant-content .progress-row {
     grid-template-columns: 1fr 46px;
     gap: 6px;
@@ -250,6 +293,39 @@
 
   .screen--lg .bookshelf--full {
     --cover-width: 256px;
+  }
+
+  .screen--lg .bookshelf--wide {
+    --cover-width: 180px;
+  }
+
+  .screen--lg .bookshelf--wide:has(> .book:nth-child(6)) {
+    --cover-width: 130px;
+  }
+
+  .bookshelf--wide .book__image {
+    max-height: 200px;
+  }
+
+  .screen--lg .bookshelf--double {
+    --cover-width: 185px;
+  }
+
+  .bookshelf--double .book__image {
+    max-height: 185px;
+  }
+
+  .screen--lg .bookshelf--double .book__title {
+    min-width: 0;
+    margin-top: 4px;
+    overflow: hidden;
+  }
+
+  .bookshelf--double .book__title .title {
+    width: 100%;
+    max-height: 2lh;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .bookshelf--full .book {
@@ -469,74 +545,25 @@
 {% endtemplate %}
 
 {% template featured_area %}
+  {% assign book_limit = book_limit | default: 5 %}
   {% if area == 'goals' %}
     {% render 'goals', goals: user.goals, goal_limit: goal_limit, shelf_class: shelf_class %}
   {% elsif area == 'recently_read' %}
-    {% render 'bookshelf', books: user.recently_read, title: 'Recently Read', shelf_class: shelf_class, book_height: book_height, empty_message: 'No recently read books to show' %}
+    {% render 'bookshelf', books: user.recently_read, title: 'Recently Read', shelf_class: shelf_class, book_limit: book_limit, book_height: book_height, empty_message: 'No recently read books to show' %}
   {% elsif area == 'currently_reading' %}
-    {% render 'bookshelf', books: user.currently_reading, title: 'Currently Reading', shelf_class: shelf_class, book_height: book_height, empty_message: 'No currently reading books to show' %}
+    {% render 'bookshelf', books: user.currently_reading, title: 'Currently Reading', shelf_class: shelf_class, book_limit: book_limit, book_height: book_height, empty_message: 'No currently reading books to show' %}
   {% elsif area == 'shuffle_want_to_read' %}
-    {% assign total = user.want_to_read | size %}
-    {% assign limit = total | at_most: 5 %}
-    {% assign count = 0 %}
+    {% comment %}Sample without replacement so small lists can fill every row.{% endcomment %}
+    {% assign pool = user.want_to_read | where_exp: 'item', 'item.edition.image.url or item.book.image.url' %}
     {% assign picks = "" | split: "" %}
-    {% assign used_ids_csv = "," %}
-    {% assign picks_idx_csv = "" %}
-    {% assign count = 0 %}
-
-    {% for i in (1..total) %}
-      {% assign entry = user.want_to_read | sample %}
-      {% assign bid = entry.book.id | append: "" %}
-      {% assign needle = "," | append: bid | append: "," %}
-
-      {% assign book_img = entry.book.image | default: "" %}
-      {% assign edition_img = entry.edition.image | default: "" %}
-      {% assign empty_edition_img = false %}
-      {% assign empty_book_img = false %}
-
-      {% if edition_img == "" or edition_img == "{}" %}
-        {% assign empty_edition_img = true %}
-        {% comment %} {{ entry.book.title }} has no edition image! {% endcomment %}
-      {% endif %}
-
-      {% if book_img == "" or book_img == "{}" %}
-        {% assign empty_book_img = true %}
-        {% comment %} {{ entry.book.title }} has no book image! {% endcomment %}
-      {% endif %}
-
-      {% if empty_edition_img and empty_book_img %}
-        {% comment %} {{ entry.book.title }} has no usable image! {% endcomment %}
-          {% continue %}
-      {% else %}
-        {% unless used_ids_csv contains needle %}
-          {% assign used_ids_csv = used_ids_csv | append: bid | append: "," %}
-          {% for candidate in user.want_to_read %}
-            {% if candidate.book.id == entry.book.id %}
-              {% assign sampled_idx = forloop.index0 %}
-              {% break %}
-            {% endif %}
-          {% endfor %}
-          {% assign picks_idx_csv = picks_idx_csv | append: sampled_idx | append: "," %}
-          {% assign count = count | plus: 1 %}
-        {% endunless %}
-      {% endif %}
-      {% if count == limit %}{% break %}{% endif %}
+    {% for i in (1..book_limit) %}
+      {% if pool == blank %}{% break %}{% endif %}
+      {% assign entry = pool | sample %}
+      {% assign selected = pool | where_exp: 'item', 'item.book.id == entry.book.id' | slice: 0, 1 %}
+      {% assign picks = picks | concat: selected %}
+      {% assign pool = pool | where_exp: 'item', 'item.book.id != entry.book.id' %}
     {% endfor %}
-
-    {% assign picks_idx = picks_idx_csv | split: "," %}
-    {% for j in picks_idx %}
-      {% if j != "" %}
-        {% assign jn = j | plus: 0 %}
-        {% assign pick = user.want_to_read | slice: jn, 1 %}
-        {% assign picks = picks | concat: pick %}
-      {% endif %}
-    {% endfor %}
-
-    {% if picks.size == 0 %}
-      {% assign picks = user.want_to_read | slice: 0, limit %}
-    {% endif %}
-
-    {% render 'bookshelf', books: picks, title: 'Shuffle Want To Read', shelf_class: shelf_class, book_height: book_height, empty_message: 'No want to read books to show' %}
+    {% render 'bookshelf', books: picks, title: 'Shuffle Want To Read', shelf_class: shelf_class, book_limit: book_limit, book_height: book_height, empty_message: 'No want to read books to show' %}
   {% else %}
     <span class="label col--span-2 col--center" data-pixel-perfect="true">Featured Area Not Set</span>
   {% endif %}
@@ -559,58 +586,8 @@
 {% template quadrant_content %}
   {% assign content = content | default: 'stats' %}
   <div class="quadrant-content flex flex--col flex--center">
-    {% if content == 'stats' %}
-      {% render 'stat_grid', user: user %}
-    {% elsif content == 'currently_reading' %}
-      {% render 'bookshelf', books: user.currently_reading, shelf_class: 'bookshelf--quadrant', book_height: book_height, book_limit: 3, show_rating: false, empty_message: 'No current books' %}
-    {% elsif content == 'recently_read' %}
-      {% render 'bookshelf', books: user.recently_read, shelf_class: 'bookshelf--quadrant', book_height: book_height, book_limit: 3, show_rating: false, empty_message: 'No recent books' %}
-    {% elsif content == 'shuffle_want_to_read' %}
-      {% assign total = user.want_to_read | size %}
-      {% if total > 0 %}
-        {% assign limit = total | at_most: 3 %}
-        {% assign picks = "" | split: "" %}
-        {% assign used_ids_csv = "," %}
-        {% assign picks_idx_csv = "" %}
-        {% assign count = 0 %}
-
-        {% for i in (1..total) %}
-          {% assign entry = user.want_to_read | sample %}
-          {% assign bid = entry.book.id | append: "" %}
-          {% assign needle = "," | append: bid | append: "," %}
-
-          {% unless used_ids_csv contains needle %}
-            {% assign used_ids_csv = used_ids_csv | append: bid | append: "," %}
-            {% for candidate in user.want_to_read %}
-              {% if candidate.book.id == entry.book.id %}
-                {% assign sampled_idx = forloop.index0 %}
-                {% break %}
-              {% endif %}
-            {% endfor %}
-            {% assign picks_idx_csv = picks_idx_csv | append: sampled_idx | append: "," %}
-            {% assign count = count | plus: 1 %}
-          {% endunless %}
-
-          {% if count == limit %}{% break %}{% endif %}
-        {% endfor %}
-
-        {% assign picks_idx = picks_idx_csv | split: "," %}
-        {% for j in picks_idx %}
-          {% if j != "" %}
-            {% assign jn = j | plus: 0 %}
-            {% assign pick = user.want_to_read | slice: jn, 1 %}
-            {% assign picks = picks | concat: pick %}
-          {% endif %}
-        {% endfor %}
-
-        {% if picks.size == 0 %}
-          {% assign picks = user.want_to_read | slice: 0, limit %}
-        {% endif %}
-
-        {% render 'bookshelf', books: picks, shelf_class: 'bookshelf--quadrant', book_height: book_height, book_limit: 3, show_rating: false, empty_message: 'No want to read books' %}
-      {% else %}
-        {% render 'empty_state', message: 'No want to read books' %}
-      {% endif %}
+    {% if content == 'currently_reading' or content == 'recently_read' or content == 'shuffle_want_to_read' %}
+      {% render 'featured_area', area: content, user: user, shelf_class: 'bookshelf--quadrant', book_limit: book_limit, book_height: book_height %}
     {% else %}
       {% render 'stat_grid', user: user %}
     {% endif %}
@@ -653,13 +630,44 @@
     {% if books == blank or books.size == 0 %}
       {% render 'empty_state', message: empty_message | default: 'No books to show' %}
     {% else %}
-    <div class="bookshelf {{ shelf_class }}{% unless shelf_class == 'bookshelf--full' %} flex{% endunless %}">
-      {% assign rendered_book_limit = book_limit | default: 5 %}
+      {% assign count = books.size | at_most: book_limit %}
+      {% assign rows = 1 %}
+      {% assign show_rating = true %}
+      {% if shelf_class == 'bookshelf--quadrant' %}
+        {% assign show_rating = false %}
+        {% if book_limit > 3 %}
+          {% assign rows = count | plus: 2 | divided_by: 3 %}
+          {% assign shelf_class = 'bookshelf--quadrant bookshelf--stack' %}
+        {% endif %}
+      {% elsif shelf_class == 'bookshelf--compact' and book_limit > 5 %}
+        {% assign shelf_class = 'bookshelf--wide' %}
+      {% elsif shelf_class == 'bookshelf--full' and count > 5 %}
+        {% assign rows = 2 %}
+        {% assign double = true %}
+        {% assign book_height = 333 %}
+      {% endif %}
+
+      {% comment %}Distribute spare books across the first rows, keeping reading order.{% endcomment %}
+      {% assign per_row = count | divided_by: rows %}
+      {% assign extra = count | modulo: rows %}
+      {% assign start = 0 %}
+      {% for index in (1..rows) %}
+        {% assign length = per_row %}
+        {% if index <= extra %}{% assign length = length | plus: 1 %}{% endif %}
+        {% assign row = books | slice: start, length %}
+        {% render 'book_row', books: row, shelf_class: shelf_class, book_height: book_height, show_rating: show_rating, double: double %}
+        {% assign start = start | plus: length %}
+      {% endfor %}
+    {% endif %}
+{% endtemplate %}
+
+{% template book_row %}
+    <div class="bookshelf {{ shelf_class }}{% if double %} bookshelf--double{% endif %}{% if shelf_class == 'bookshelf--wide' %} bookshelf--full{% elsif shelf_class != 'bookshelf--full' %} flex{% endif %}">
       {% assign rendered_show_rating = true %}
       {% if show_rating == false or show_rating == 'false' %}
         {% assign rendered_show_rating = false %}
       {% endif %}
-      {% for entry in books limit:rendered_book_limit %}
+      {% for entry in books %}
         <div class="book{% if shelf_class == 'bookshelf--full' %} lg:text--center{% endif %}">
           {% assign book = entry.book %}
           <div class="book__image-wrapper rounded--xsmall">
@@ -682,7 +690,11 @@
 
           {% if shelf_class == 'bookshelf--full' and image.url != blank %}
             <div class="hidden lg:block book__title">
-              <div class="title title--base clamp--2">{{ book.title | escape }}</div>
+              {% if double %}
+                <div class="title title--small" data-clamp="{% if entry.user_book_reads[0].progress %}1{% else %}2{% endif %}">{{ book.title | escape }}</div>
+              {% else %}
+                <div class="title title--base clamp--2">{{ book.title | escape }}</div>
+              {% endif %}
             </div>
           {% endif %}
           {% assign rating = entry.rating %}
@@ -713,7 +725,6 @@
         </div>
       {% endfor %}
     </div>
-    {% endif %}
 {% endtemplate %}
 
 {% template progress_bar %}
