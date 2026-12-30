@@ -11,7 +11,7 @@ custom_fields:
   featuredArea: 'recently_read'
   halfHorizontalContent: 'profile_information'
   quadrantContent: 'stats'
-  bearerToken: ""
+  hardcoverAPIKey: ""
 
 # override variables
 variables:
