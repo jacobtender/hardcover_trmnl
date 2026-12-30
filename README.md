@@ -22,10 +22,13 @@ Start Docker or install [TRMNLP](https://github.com/usetrmnl/trmnlp) with `gem i
 
 ## Try different layouts
 
+In landscape mode, TRMNL X shows up to ten books in full screen (two rows of five), nine in half vertical (three rows of three), seven in half horizontal (one row), and six in quadrant (two rows of three). Shorter lists use fewer rows and distribute books evenly.
+
 Change these values under `custom_fields` in `.trmnlp.yml`. For example, set `halfHorizontalContent` to `featured_area` to see your selected books or goals in the horizontal view.
 
 | Setting | Where it appears | Values |
 | --- | --- | --- |
+| `showFollowCounts` | Full, half vertical, and half horizontal profile views | `true` (default) shows Following and Followers. `false` hides both and expands the bio from four to seven lines. |
 | `featuredArea` | Full and optionally half horizontal | `goals`, `recently_read`, `currently_reading`, `shuffle_want_to_read` |
 | `halfHorizontalContent` | Half horizontal | `profile_information`, `featured_area` |
 | `quadrantContent` | Quadrant and lower half of half vertical | `stats`, `currently_reading`, `recently_read`, `shuffle_want_to_read` |

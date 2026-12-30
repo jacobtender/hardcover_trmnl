@@ -14,11 +14,11 @@
       {% assign title = title | strip %}
 
       <div id="featuredArea" class="grid grid--cols-1 w--full h--full">
-        {% render 'featured_area', user: user, area: featured_area, shelf_class: 'bookshelf--compact', book_height: 150, goal_limit: 5 %}
+        {% render 'featured_area', user: user, area: featured_area, shelf_class: 'bookshelf--compact', book_limit: horizontal_book_limit, book_height: compact_cover_height, goal_limit: 5 %}
       </div>
     {% else %}
       <div id="topRow" class="grid grid--cols-2 gap--medium w--full">
-        {% render 'profile', image: user.image, name: user.name, username: user.username, bio: user.bio, followed_users_count: user.followed_users_count, followers_count: user.followers_count %}
+        {% render 'profile', show_follow_counts: show_follow_counts, avatar_size: avatar_size, image: user.image, name: user.name, username: user.username, bio: user.bio, followed_users_count: user.followed_users_count, followers_count: user.followers_count %}
 
         {% render 'stat_grid', user: user %}
       </div>
